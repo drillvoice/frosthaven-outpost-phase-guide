@@ -6,6 +6,10 @@ import type { AppState, Calendar, CalendarEntry, Character, CurrentPhase } from 
 export type Action =
   /** markWeek: the step is tied to the calendar, so ticking marks the next week and unticking undoes it. */
   | { type: 'toggleStep'; key: string; markWeek?: { now: string } }
+  /** A step with sub-steps: the step and all its sub-steps are ticked or unticked together. */
+  | { type: 'toggleStepWithSubsteps'; key: string; subKeys: string[] }
+  /** One sub-step: the parent step is ticked exactly when all of `subKeys` are. */
+  | { type: 'toggleSubstep'; key: string; parentKey: string; subKeys: string[] }
   | { type: 'setPhaseFlag'; flagId: string; value: boolean }
   | { type: 'setCampaignFlag'; flagId: string; value: boolean }
   | { type: 'setHouseNote'; stepId: string; text: string }
@@ -70,6 +74,18 @@ export function reduce(state: AppState, action: Action): AppState {
       const checked = ticking ? { ...cur.checked, [action.key]: true as const } : omit(cur.checked, action.key);
       const next = { ...state, current: { ...cur, checked } };
       return action.markWeek ? markWeekForPhase(next, ticking, action.markWeek.now) : next;
+    }
+    case 'toggleStepWithSubsteps': {
+      const ticking = !cur.checked[action.key];
+      let checked = cur.checked;
+      for (const k of [action.key, ...action.subKeys]) checked = ticking ? { ...checked, [k]: true as const } : omit(checked, k);
+      return { ...state, current: { ...cur, checked } };
+    }
+    case 'toggleSubstep': {
+      let checked = cur.checked[action.key] ? omit(cur.checked, action.key) : { ...cur.checked, [action.key]: true as const };
+      const all = action.subKeys.every((k) => checked[k]);
+      checked = all ? { ...checked, [action.parentKey]: true as const } : omit(checked, action.parentKey);
+      return { ...state, current: { ...cur, checked } };
     }
     case 'setPhaseFlag':
       return { ...state, current: { ...cur, phaseFlags: { ...cur.phaseFlags, [action.flagId]: action.value } } };

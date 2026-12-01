@@ -326,6 +326,34 @@ h2 {
   outline-offset: 2px;
 }
 
+/* Sub-steps: smaller checkboxes indented under their step. */
+.substeps {
+  margin: -4px 6px 8px 50px;
+  padding: 0 0 0 10px;
+  border-left: 3px solid var(--border);
+  list-style: none;
+}
+
+.substep .step-check {
+  gap: 12px;
+  min-height: 48px;
+  padding: 4px 0;
+  font-size: 15px;
+}
+
+.substep .box {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+}
+
+.substep .step-check input:checked + .box::after {
+  left: 6px;
+  top: 1px;
+  width: 7px;
+  height: 13px;
+}
+
 /* Inline toggles sit under the step that asks the question. */
 .toggles.is-inline {
   margin: -4px 6px 8px 50px;

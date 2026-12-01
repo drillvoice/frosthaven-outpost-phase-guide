@@ -29,6 +29,13 @@ export interface FlagDef {
   choices?: [string, string];
 }
 
+export interface SubstepDef {
+  /** Unique within its step. Ticks are saved under `<step id>/<substep id>`. */
+  id: string;
+  title: string;
+  optional?: boolean;
+}
+
 export interface StepDef {
   /** Stable key for ticks and house notes. Renaming it orphans saved notes. */
   id: string;
@@ -41,6 +48,11 @@ export interface StepDef {
   optional?: boolean;
   /** Sub-heading within the phase; consecutive steps with the same group share it. */
   group?: string;
+  /**
+   * Smaller actions shown as their own checkboxes under the step. Ticking the
+   * step ticks them all; ticking the last one ticks the step.
+   */
+  substeps?: SubstepDef[];
   /** Toggles shown directly under this step, for questions the step raises. */
   asks?: string[];
   /**
