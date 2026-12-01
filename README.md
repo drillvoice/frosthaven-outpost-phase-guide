@@ -30,6 +30,13 @@ Frosthaven Outpost Phase at the table (rulebook pp. 59–68).
   the share sheet, so the file can go straight to Google Drive) and
   **Restore backup**. The checklist and the new-phase dialog remind you
   when the last backup is over two weeks old.
+- **Sync between devices** (*Log & settings*, on the Netlify-hosted site):
+  pick a group name, then **Push to sync** on one device and **Pull from
+  sync** on another. This shares the party, calendar, kept toggles, house
+  notes and log; each device keeps its own current Outpost Phase ticks.
+  There are no accounts: the group name is the key, so choose an unusual
+  one. If another device pushed since this one last synced, or the name is
+  already in use, pushing asks before overwriting.
 - Installs as an app from Chrome (an **Install app** button in settings, or
   the ⋮ menu), then opens full screen and works offline.
 
@@ -134,3 +141,19 @@ next time it's opened online (close and reopen to pick them up).
 
 Progress is stored per device. Until sync exists, use one "table phone", or
 move data between phones with Export/Import backup.
+
+## Hosting and sync
+
+The app is a static site, but sync needs the small Netlify Function in
+[`netlify/functions/sync.mts`](netlify/functions/sync.mts), which stores one
+JSON record per group in [Netlify Blobs](https://docs.netlify.com/blobs/overview/)
+(logic and tests in `src/sync/`). To host it:
+
+1. In Netlify, **Add new site → Import an existing project** and pick this
+   repository. `netlify.toml` already sets the build command and output folder.
+2. That's it: Blobs needs no setup or keys. Open the Netlify URL on each
+   device (and install it from there).
+
+The GitHub Pages copy still works but can't sync; the sync buttons say so.
+Locally, `npx netlify dev` runs the site with the function.
+
