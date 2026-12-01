@@ -1092,3 +1092,8 @@ input:focus {
   color: var(--muted);
   font-weight: 400;
 }
+
+.restore-done {
+  color: var(--done);
+  font-weight: 600;
+}
