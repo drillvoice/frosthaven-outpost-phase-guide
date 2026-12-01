@@ -21,14 +21,18 @@ export function LogView({ state, dispatch, group, theme, onTheme }: Props) {
   const lastBackup = useLastBackup(group);
   const persistence = usePersistence();
   const install = useInstall();
+  const [restoreMessage, setRestoreMessage] = useState('');
 
   const importJson = async (file: File | undefined) => {
     if (!file) return;
+    setRestoreMessage('');
     try {
       const data = JSON.parse(await file.text());
       if (![1, 2].includes(data?.schemaVersion)) throw new Error('Not a backup from this app');
       if (confirm('Replace everything in this group with the backup?')) {
-        dispatch({ type: 'replaceState', state: migrate(data, new Date().toISOString()) });
+        const restored = migrate(data, new Date().toISOString());
+        dispatch({ type: 'replaceState', state: restored });
+        setRestoreMessage(`✓ Restored ${file.name}: ${describeContents(restored)}.`);
       }
     } catch (err) {
       alert(`Couldn't import: ${(err as Error).message}`);
@@ -100,9 +104,22 @@ export function LogView({ state, dispatch, group, theme, onTheme }: Props) {
             </button>
             <label class="btn">
               Restore backup
-              <input type="file" accept="application/json,.json" hidden onChange={(e) => importJson(e.currentTarget.files?.[0])} />
+              <input
+                type="file"
+                accept="application/json,.json"
+                hidden
+                onChange={(e) => {
+                  void importJson(e.currentTarget.files?.[0]);
+                  e.currentTarget.value = ''; // so picking the same file again still works
+                }}
+              />
             </label>
           </div>
+          {restoreMessage && (
+            <p class="meta restore-done" role="status" data-testid="restore-status">
+              {restoreMessage}
+            </p>
+          )}
           {persistence && (
             <p class="meta" data-testid="persistence">
               {persistence === 'persisted'
@@ -135,4 +152,12 @@ export function LogView({ state, dispatch, group, theme, onTheme }: Props) {
       </div>
     </div>
   );
+}
+
+/** One line summing up what a restored backup holds, so it's clear it worked. */
+export function describeContents(state: AppState): string {
+  const n = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
+  const parts = [n(Object.keys(state.party).length, 'character'), n(Object.keys(state.log).length, 'logged Outpost Phase')];
+  if (state.calendar) parts.push(`calendar at week ${Object.keys(state.calendar.marked).length}`);
+  return parts.join(', ');
 }

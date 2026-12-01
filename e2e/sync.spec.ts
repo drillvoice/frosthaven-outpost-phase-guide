@@ -52,8 +52,8 @@ test('pushes the party from one device and pulls it on another, flagging conflic
   await b.getByRole('button', { name: 'Pull from sync' }).click();
   await expect(b.getByRole('status')).toHaveText('✓ Pulled.');
   await b.getByRole('button', { name: 'Party', exact: true }).click();
-  await expect(b.getByLabel('Name').first()).toHaveValue('Ann');
-  await expect(b.locator('input[value="Bob"]')).toHaveCount(0);
+  await expect(b.getByLabel('Character name', { exact: true })).toHaveCount(1);
+  await expect(b.getByLabel('Character name', { exact: true }).first()).toHaveValue('Ann');
 });
 
 test('explains that the default group does not sync', async ({ page }) => {

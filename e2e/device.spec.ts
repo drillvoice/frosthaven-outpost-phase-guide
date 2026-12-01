@@ -64,3 +64,24 @@ test('reminds to back up once there is a finished phase, from the checklist and 
   await page.getByRole('button', { name: 'Start new Outpost Phase' }).click();
   await expect(page.locator('.backup-row')).toContainText('Last backup: today');
 });
+
+test('restoring a backup says what it brought in', async ({ page }) => {
+  const backup = {
+    schemaVersion: 2,
+    party: { a: { name: 'Ann', className: 'Drifter', level: 2, order: 0 }, b: { name: 'Bob', className: 'Boneshaper', order: 1 } },
+    campaignFlags: {},
+    houseNotes: {},
+    log: { l1: { startedAt: '2026-01-01T00:00:00Z', endedAt: '2026-01-02T00:00:00Z', complete: true } },
+    current: { startedAt: '2026-01-02T00:00:00Z', phaseFlags: {}, checked: {} },
+    calendar: { marked: { 1: { at: '2026-01-01T00:00:00Z' }, 2: { at: '2026-01-02T00:00:00Z' } }, entries: {} },
+  };
+  await page.getByRole('button', { name: 'Log', exact: true }).click();
+  page.once('dialog', (d) => void d.accept());
+  await page.locator('input[type=file]').setInputFiles({ name: 'outpost-local.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(backup)) });
+  await expect(page.getByTestId('restore-status')).toHaveText(
+    '✓ Restored outpost-local.json: 2 characters, 1 logged Outpost Phase, calendar at week 2.',
+  );
+  await page.getByRole('button', { name: 'Party', exact: true }).click();
+  await expect(page.getByLabel('Character name', { exact: true })).toHaveCount(2);
+  await expect(page.getByLabel('Character name', { exact: true }).nth(1)).toHaveValue('Bob');
+});

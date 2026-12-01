@@ -134,3 +134,18 @@ test('tracks party levels and the scenario level', async ({ page }) => {
   await page.getByRole('button', { name: 'Party', exact: true }).click();
   await expect(page.getByLabel('Level of Ann', { exact: true })).toHaveValue('3');
 });
+
+test('suggests class names, keeping unlockable ones hidden until asked', async ({ page }) => {
+  await page.getByRole('button', { name: 'Party', exact: true }).click();
+  const options = page.locator('#class-suggestions option');
+  await expect(page.getByLabel('New character class')).toHaveAttribute('list', 'class-suggestions');
+  await expect(options).toHaveCount(6);
+  await expect(page.locator('#class-suggestions option[value="Boneshaper"]')).toHaveCount(1);
+  await expect(page.locator('#class-suggestions option[value="Snowdancer"]')).toHaveCount(0);
+
+  await page.getByText('Suggest unlockable classes too (spoilers)').click();
+  await expect(options).toHaveCount(17);
+  await page.reload();
+  await page.getByRole('button', { name: 'Party', exact: true }).click();
+  await expect(options).toHaveCount(17); // remembered on this device
+});
