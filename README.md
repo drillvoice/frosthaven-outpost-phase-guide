@@ -47,6 +47,7 @@ All steps, reminders and toggles live in
 | `optional`     | shows an "optional" badge                                        |
 | `group`        | sub-heading (e.g. "Attack")                                      |
 | `asks`         | toggle ids shown inline under this step                          |
+| `substeps`     | `[{ id, title, optional? }]`: small checkboxes under the step    |
 | `calendar`     | `'markWeek'`: ticking marks the next calendar week               |
 
 Toggles are defined in `flags` at the top of the same file, with a `scope`
