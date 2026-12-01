@@ -4,6 +4,7 @@ import {
   flagLookup,
   groupSteps,
   shownFlags,
+  substepKey,
   visibleFlags,
   visibleSteps,
   type PhaseProgress,
@@ -45,12 +46,24 @@ export function PhaseSection({ phase, index, state, dispatch, progress, isActive
               key={s.key}
               instance={s}
               checked={!!state.current.checked[s.key]}
+              isChecked={(subId) => !!state.current.checked[substepKey(s.key, subId)]}
               note={state.houseNotes[s.step.id] ?? ''}
-              onToggle={() =>
+              onToggle={() => {
+                const subKeys = (s.step.substeps ?? []).map((x) => substepKey(s.key, x.id));
+                if (subKeys.length) dispatch({ type: 'toggleStepWithSubsteps', key: s.key, subKeys });
+                else
+                  dispatch({
+                    type: 'toggleStep',
+                    key: s.key,
+                    ...(s.step.calendar === 'markWeek' ? { markWeek: { now: new Date().toISOString() } } : {}),
+                  });
+              }}
+              onToggleSubstep={(subId) =>
                 dispatch({
-                  type: 'toggleStep',
-                  key: s.key,
-                  ...(s.step.calendar === 'markWeek' ? { markWeek: { now: new Date().toISOString() } } : {}),
+                  type: 'toggleSubstep',
+                  key: substepKey(s.key, subId),
+                  parentKey: s.key,
+                  subKeys: (s.step.substeps ?? []).map((x) => substepKey(s.key, x.id)),
                 })
               }
               onNote={s.calendarEntryId ? undefined : (text) => dispatch({ type: 'setHouseNote', stepId: s.step.id, text })}

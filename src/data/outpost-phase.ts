@@ -207,6 +207,12 @@ export const phases: PhaseDef[] = [
         id: 'downtime.levelUp',
         title: 'Level up (required)',
         when: { all: ['levelUpDue'] },
+        substeps: [
+          { id: 'card', title: 'Add one ability card of the new level or lower' },
+          { id: 'hp', title: 'Raise max HP to the red number on the level track' },
+          { id: 'perk', title: 'Gain a perk mark and choose a perk' },
+          { id: 'party', title: 'Update their level in the Party tab' },
+        ],
         reminder:
           'XP is not spent. Add one ability card of the new level or lower to the pool, raise max HP to the red number on the mat\'s level track, gain a perk mark and choose a perk (p. 63). Update their level in the Party tab.',
       },
@@ -215,6 +221,12 @@ export const phases: PhaseDef[] = [
         optional: true,
         title: 'Catch-up level up',
         when: { all: ['belowHalfProsperity'] },
+        substeps: [
+          { id: 'levels', title: 'Level up, up to half prosperity (rounded up)' },
+          { id: 'xp', title: 'Set XP to the new level\'s minimum' },
+          { id: 'benefits', title: 'Take each level\'s benefits (card, HP, perk)' },
+          { id: 'party', title: 'Update their level in the Party tab' },
+        ],
         reminder:
           'May level up without the XP, repeatedly, up to half prosperity (rounded up). Set XP to the new level\'s minimum. Normal level-up benefits apply. Update the Party tab.',
       },
@@ -250,6 +262,12 @@ export const phases: PhaseDef[] = [
         id: 'downtime.retire',
         title: 'Retire (required)',
         when: { all: ['retiring'] },
+        substeps: [
+          { id: 'downtimeFirst', title: 'Finish their other downtime first' },
+          { id: 'prosperity', title: 'Gain 2 prosperity' },
+          { id: 'envelope', title: 'Unlock the personal quest\'s reward' },
+          { id: 'inspiration', title: 'Spend 15 inspiration for a second quest', optional: true },
+        ],
         reminder:
           'Do the retiring character\'s other downtime first. Party gains 2 prosperity and unlocks the quest\'s envelope (alternate if taken; random scenario + item blueprint if both are). Optionally spend 15 inspiration for a second quest (p. 64).',
       },
@@ -263,6 +281,13 @@ export const phases: PhaseDef[] = [
         id: 'downtime.retireCleanup',
         title: 'Record and pack away the retired character',
         when: { all: ['retiring'] },
+        substeps: [
+          { id: 'table', title: 'Add them to the campaign sheet\'s retirement table' },
+          { id: 'items', title: 'Return their items to the supply' },
+          { id: 'resources', title: 'Resources to the town supply; gold is lost' },
+          { id: 'quest', title: 'Remove their quest card(s) from the game' },
+          { id: 'party', title: 'Remove them from the Party tab' },
+        ],
         reminder:
           'Add them to the retirement table on the campaign sheet. Items go back to the supply, resources to the town supply, gold is lost. Their quest card(s) leave the game.',
       },
@@ -270,6 +295,14 @@ export const phases: PhaseDef[] = [
         id: 'downtime.create',
         title: 'Create the new character',
         when: { all: ['newCharacter'] },
+        substeps: [
+          { id: 'class', title: 'Pick a class with no active character' },
+          { id: 'quest', title: 'Draw 2 personal quests, keep 1' },
+          { id: 'gold', title: 'Spend 10 × prosperity + 20 gold (leftover lost)' },
+          { id: 'perks', title: 'Perk marks = the player\'s past retirements' },
+          { id: 'catchUp', title: 'Catch-up level up' },
+          { id: 'party', title: 'Add them in the Party tab' },
+        ],
         reminder:
           'Any class with no active character. Draw 2 personal quests, keep 1. Gold = 10 × prosperity + 20, spent now (leftover lost). Perk marks = the player\'s past retirements. Catch-up level up. Update the party tab (p. 65).',
       },

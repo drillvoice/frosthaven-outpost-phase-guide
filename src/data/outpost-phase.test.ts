@@ -14,6 +14,14 @@ describe('outpost-phase data', () => {
     expect(flagIds.size).toBe(flags.length);
   });
 
+  it('has unique sub-step ids within each step', () => {
+    for (const s of phases.flatMap((p) => p.steps)) {
+      const ids = (s.substeps ?? []).map((x) => x.id);
+      expect(new Set(ids).size, s.id).toBe(ids.length);
+      expect(ids.length === 0 || ids.length > 1, `${s.id} needs 2+ sub-steps`).toBe(true);
+    }
+  });
+
   it('only references flags that exist', () => {
     for (const p of phases) {
       for (const id of p.flags) expect(flagIds, `phase ${p.id}`).toContain(id);

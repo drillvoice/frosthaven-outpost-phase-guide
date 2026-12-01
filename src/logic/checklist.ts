@@ -117,6 +117,9 @@ export function visibleFlags(phase: PhaseDef, flagDefs: FlagDef[], state: AppSta
   return shownFlags(phase.flags, flagDefs, state);
 }
 
+/** Saved tick key for one sub-step of a step. */
+export const substepKey = (stepKey: string, substepId: string) => `${stepKey}/${substepId}`;
+
 /** Groups consecutive steps sharing a `group` so the UI can render sub-headings. */
 export function groupSteps(steps: StepInstance[]): { group?: string; steps: StepInstance[] }[] {
   const out: { group?: string; steps: StepInstance[] }[] = [];

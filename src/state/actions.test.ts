@@ -14,6 +14,21 @@ describe('reduce', () => {
     expect(apply(s, { type: 'toggleStep', key: 'x' }).current.checked).toEqual({});
   });
 
+  it('ticks a step and its sub-steps together', () => {
+    const on = apply(initialState(NOW), { type: 'toggleStepWithSubsteps', key: 'p', subKeys: ['p/a', 'p/b'] });
+    expect(on.current.checked).toEqual({ p: true, 'p/a': true, 'p/b': true });
+    expect(apply(on, { type: 'toggleStepWithSubsteps', key: 'p', subKeys: ['p/a', 'p/b'] }).current.checked).toEqual({});
+  });
+
+  it('ticks the parent step once every sub-step is ticked, and unticks it again', () => {
+    const sub = (key: string): Action => ({ type: 'toggleSubstep', key, parentKey: 'p', subKeys: ['p/a', 'p/b'] });
+    const one = apply(initialState(NOW), sub('p/a'));
+    expect(one.current.checked).toEqual({ 'p/a': true });
+    const both = apply(one, sub('p/b'));
+    expect(both.current.checked).toEqual({ p: true, 'p/a': true, 'p/b': true });
+    expect(apply(both, sub('p/a')).current.checked).toEqual({ 'p/b': true });
+  });
+
   it('starting a new phase logs it and keeps party, notes and campaign flags', () => {
     const s = apply(
       initialState(NOW),

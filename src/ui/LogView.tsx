@@ -4,6 +4,7 @@ import type { Action } from '../state/actions';
 import type { AppState } from '../state/types';
 import { hashForGroup, sanitizeGroup } from '../route';
 import { describeBackupAge, saveBackup, useInstall, useLastBackup, usePersistence } from './device';
+import { SyncPanel } from './SyncPanel';
 import { formatDate } from './util';
 
 interface Props {
@@ -77,13 +78,15 @@ export function LogView({ state, dispatch, group, theme, onTheme }: Props) {
           }}
         >
           <label class="note">
-            <span>Group (stored on this device only for now)</span>
+            <span>Group</span>
             <input value={groupInput} onInput={(e) => setGroupInput(e.currentTarget.value)} />
           </label>
           <button type="submit" class="btn" disabled={sanitizeGroup(groupInput) === group}>
             Switch group
           </button>
         </form>
+
+        <SyncPanel state={state} dispatch={dispatch} group={group} />
 
         <div class="setting-block">
           <h3>Backups</h3>
