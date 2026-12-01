@@ -1097,3 +1097,8 @@ input:focus {
   color: var(--done);
   font-weight: 600;
 }
+
+.class-spoilers .toggle-label {
+  color: var(--muted);
+  font-size: 14px;
+}

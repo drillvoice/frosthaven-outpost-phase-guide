@@ -1,4 +1,5 @@
 import { useState } from 'preact/hooks';
+import { classSuggestions } from '../data/classes';
 import { sortedParty } from '../logic/checklist';
 import { DIFFICULTIES, MAX_LEVEL, MIN_LEVEL, levelOf, partyLevels, scenarioLevelAt } from '../logic/party';
 import type { Action } from '../state/actions';
@@ -16,6 +17,11 @@ export function PartyView({ state, dispatch }: Props) {
   const [name, setName] = useState('');
   const [className, setClassName] = useState('');
   const [level, setLevel] = useState(MIN_LEVEL);
+  const [showUnlockable, setShowUnlockable] = useState(() => readUnlockablePref());
+  const suggestions = classSuggestions(
+    party.map(([, c]) => c.className),
+    showUnlockable,
+  );
 
   const add = (e: Event) => {
     e.preventDefault();
@@ -43,6 +49,8 @@ export function PartyView({ state, dispatch }: Props) {
               />
               <input
                 aria-label="Class"
+                list="class-suggestions"
+                autoComplete="off"
                 value={c.className}
                 placeholder="Class"
                 onInput={(e) => dispatch({ type: 'updateCharacter', id, patch: { className: e.currentTarget.value } })}
@@ -80,7 +88,19 @@ export function PartyView({ state, dispatch }: Props) {
       <form class="party-add" onSubmit={add}>
         <h3>Add character</h3>
         <input value={name} placeholder="Name" aria-label="New character name" onInput={(e) => setName(e.currentTarget.value)} />
-        <input value={className} placeholder="Class" aria-label="New character class" onInput={(e) => setClassName(e.currentTarget.value)} />
+        <input
+          value={className}
+          placeholder="Class"
+          aria-label="New character class"
+          list="class-suggestions"
+          autoComplete="off"
+          onInput={(e) => setClassName(e.currentTarget.value)}
+        />
+        <datalist id="class-suggestions">
+          {suggestions.map((c) => (
+            <option key={c} value={c} />
+          ))}
+        </datalist>
         <div class="party-level">
           <span aria-hidden="true">Level</span>
           <Stepper label="New character level" value={level} min={MIN_LEVEL} max={MAX_LEVEL} onChange={setLevel} />
@@ -88,6 +108,19 @@ export function PartyView({ state, dispatch }: Props) {
         <button type="submit" class="btn btn-primary btn-block" disabled={!name.trim()}>
           Add to party
         </button>
+        <label class="toggle class-spoilers">
+          <span class="toggle-label">Suggest unlockable classes too (spoilers)</span>
+          <input
+            type="checkbox"
+            role="switch"
+            checked={showUnlockable}
+            onChange={(e) => {
+              setShowUnlockable(e.currentTarget.checked);
+              writeUnlockablePref(e.currentTarget.checked);
+            }}
+          />
+          <span class="switch" aria-hidden="true" />
+        </label>
       </form>
     </div>
   );
@@ -135,4 +168,24 @@ function LevelSummary({ party }: { party: Character[] }) {
       </dl>
     </section>
   );
+}
+
+// Per device: whether one player has seen the unlockable classes says nothing about another.
+const UNLOCKABLE_KEY = 'fh-outpost:suggestUnlockableClasses';
+
+function readUnlockablePref(): boolean {
+  try {
+    return localStorage.getItem(UNLOCKABLE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function writeUnlockablePref(on: boolean) {
+  try {
+    if (on) localStorage.setItem(UNLOCKABLE_KEY, '1');
+    else localStorage.removeItem(UNLOCKABLE_KEY);
+  } catch {
+    /* ignore */
+  }
 }
