@@ -85,3 +85,14 @@ test('restoring a backup says what it brought in', async ({ page }) => {
   await expect(page.getByLabel('Character name', { exact: true })).toHaveCount(2);
   await expect(page.getByLabel('Character name', { exact: true }).nth(1)).toHaveValue('Bob');
 });
+
+test("hides Netlify's badge so it can't cover the tab bar", async ({ page }) => {
+  await page.evaluate(() => {
+    const f = document.createElement('iframe');
+    f.id = 'nl-badge-frame';
+    f.setAttribute('style', 'position:fixed;right:0;bottom:0;width:200px;height:64px;display:block;z-index:99999');
+    document.body.append(f);
+  });
+  await expect(page.locator('#nl-badge-frame')).toBeHidden();
+  await page.getByRole('button', { name: 'Log', exact: true }).click({ timeout: 2000 });
+});

@@ -1102,3 +1102,9 @@ input:focus {
   color: var(--muted);
   font-size: 14px;
 }
+
+/* Netlify injects a "Powered by Netlify" badge on free sites; on a phone it
+   sits on top of the Party and Log tabs and blocks taps. */
+#nl-badge-frame {
+  display: none !important;
+}
